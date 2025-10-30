@@ -1,0 +1,57 @@
+﻿@page "/MiVista"
+@using blazor3.Components.Data
+@rendermode InteractiveServer
+@inject Servicios.ServicioControlador ServicioControlador
+
+<h3>Juegos</h3>
+<input tyoe ="checkbox"@onclick"soloNoJugados" id="NV"/>
+<label for="NV">Solo ver los no jugados</label>
+
+<ul>
+	@foreach (var j in juegos)
+	{
+		<li>
+			@j.Nombre
+			@(j.Jugado ? "Ya jugado" : "Pendiente")
+			<input type="checkbox"="@j.Jugado" @onclick="()=>CambiarJugado(j)"/>
+
+		</li>
+	}
+</ul>
+
+<div>
+	<input @bind="newJuego.Nombre" placeholder="Agregar juego"/>
+	<button onclick="AgregarJuego">AgregarJuego</button>
+</div>
+
+
+@code {
+	private List<Juego> juegos = new();
+	private Juego newJuego = new();
+	private bool mostrarSoloNoJugados = false;
+	private List<Juego> juegosN = new();
+
+
+	private async Task CambiarJugado(Juego j)
+	{
+		Console.WriteLine("Me cambiaron");
+	}
+
+
+	private async Task AgregarJuego()
+	{
+		if(!String.IsNullOrWhiteSpace(newJuego.Nombre))
+		{
+			await ServicioControlador.AgregarJuego(newJuego);
+			juegos = await ServicioControlador.ObtenerJuegos();
+			newJuego = new Juego();
+		}
+	}
+
+	protected override async Task OnInitializedAsync()
+	{
+		juegos = await ServicioControlador.ObtenerJuegos();
+
+	}
+
+}
